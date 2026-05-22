@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoXoL</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface-2: #1a1a24;
+    --surface-3: #22222e;
+    --border: #2a2a3a;
+    --primary: #7c3aed;
+    --primary-light: #a78bfa;
+    --accent: #06b6d4;
+    --accent-glow: rgba(6,182,212,0.3);
+    --danger: #ef4444;
+    --success: #22c55e;
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --text-dark: #64748b;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --sidebar-width: 380px;
+    --chat-width: 380px;
+    --meet-bar: 72px;
+    --tab-height: 56px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  /* ========== HEADER ========== */
+  .header {
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+  }
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-tag {
+    font-size: 0.7rem;
+    color: var(--text-dark);
+    background: var(--surface-2);
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  #liveClock {
+    font-family: 'SF Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--surface-2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    min-width: 90px;
+    text-align: center;
+  }
+
+  /* ========== APP WRAP ========== */
+  .app-wrap {
+    flex: 1;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ========== LEFT SIDEBAR ========== */
+  .left-sidebar {
+    width: var(--sidebar-width);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+    transition: transform 0.3s ease;
+  }
+  .left-sidebar.hidden {
+    transform: translateX(-100%);
+    width: 0;
+    border: none;
+  }
+
+  .sidebar-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .sidebar-tab {
+    flex: 1;
+    height: var(--tab-height);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    position: relative;
+  }
+  .sidebar-tab:hover { color: var(--text); background: var(--surface-3); }
+  .sidebar-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: var(--surface);
+  }
+  .sidebar-tab-icon { font-size: 1.3rem; }
+  .sidebar-tab-badge {
+    position: absolute;
+    top: 6px;
+    right: 20px;
+    min-width: 18px;
+    height: 18px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .sidebar-content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-panel {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-panel.active { display: flex; }
+
+  /* ========== PEOPLE PANEL ========== */
+  .people-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+  }
+  .people-list::-webkit-scrollbar { width: 5px; }
+  .people-list::-webkit-scrollbar-track { background: transparent; }
+  .people-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .participant {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    margin-bottom: 6px;
+    border: 1px solid var(--border);
+  }
+  .participant-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .participant-info { flex: 1; }
+  .participant-name { font-size: 0.85rem; font-weight: 500; }
+  .participant-role { font-size: 0.7rem; color: var(--text-dark); }
+  .participant-icons { display: flex; gap: 5px; }
+  .participant-icons span {
+    font-size: 0.8rem;
+    opacity: 0.4;
+  }
+  .participant-icons span.on { opacity: 1; color: var(--success); }
+  .participant-icons span.off { opacity: 1; color: var(--danger); }
+
+  /* ========== YOUTUBE PANEL ========== */
+  .yt-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .yt-url-box {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .yt-url-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .yt-url-input-wrap {
+    display: flex;
+    gap: 6px;
+  }
+  .yt-url-input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.8rem;
+    outline: none;
+    transition: all 0.2s;
+    font-family: 'SF Mono', monospace;
+  }
+  .yt-url-input:focus {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+  }
+  .yt-url-input::placeholder { color: var(--text-dark); }
+  .yt-url-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: var(--danger);
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .yt-url-btn:hover { background: #dc2626; transform: scale(1.05); }
+
+  .yt-search-bar {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .yt-search-input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.85rem;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .yt-search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+  }
+  .yt-search-input::placeholder { color: var(--text-dark); }
+  .yt-search-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--danger);
+    color: #fff;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .yt-search-btn:hover { background: #dc2626; transform: scale(1.1); }
+
+  .yt-nav {
+    display: flex;
+    gap: 4px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+  .yt-nav-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .yt-nav-btn:hover { background: var(--surface-3); color: var(--text); }
+  .yt-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .yt-stop-btn {
+    padding: 6px 14px;
+    border-radius: 50px;
+    border: none;
+    background: var(--surface-3);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .yt-stop-btn:hover { background: var(--danger); color: #fff; }
+
+  .yt-toggle-wrap {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .yt-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+  .yt-toggle-switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    background: var(--surface-3);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 1px solid var(--border);
+  }
+  .yt-toggle-switch.on { background: var(--success); }
+  .yt-toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .yt-toggle-switch.on::after { transform: translateX(16px); }
+
+  .yt-results {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .yt-results::-webkit-scrollbar { width: 5px; }
+  .yt-results::-webkit-scrollbar-track { background: transparent; }
+  .yt-results::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .yt-result-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    align-items: flex-start;
+  }
+  .yt-result-item:hover {
+    border-color: var(--primary);
+    background: var(--surface-3);
+    transform: translateX(4px);
+  }
+  .yt-result-item.playing {
+    border-color: var(--danger);
+    background: rgba(239,68,68,0.1);
+  }
+  .yt-result-thumb {
+    width: 100px;
+    height: 56px;
+    border-radius: 6px;
+    background: var(--surface);
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .yt-result-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .yt-result-title {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .yt-result-channel {
+    font-size: 0.72rem;
+    color: var(--text-dark);
+  }
+  .yt-result-duration {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    background: rgba(0,0,0,0.6);
+    padding: 1px 4px;
+    border-radius: 3px;
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+  }
+  .yt-thumb-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .yt-play-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    background: rgba(0,0,0,0.7);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .yt-result-item:hover .yt-play-overlay { opacity: 1; }
+
+  .yt-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-dark);
+    font-size: 0.85rem;
+  }
+  .yt-empty-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+  .yt-loading {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+  .yt-loading-spinner {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 10px;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ========== MAIN AREA ========== */
+  .main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: var(--meet-bar);
+    min-width: 0;
+  }
+
+  .video-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 16px 16px 0;
+    transition: margin-right 0.3s ease;
+  }
+  .video-area.chat-open {
+    margin-right: calc(var(--chat-width));
+  }
+
+  .video-box {
+    position: relative;
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .video-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+  }
+  .video-box video.active { display: block; }
+  .video-box.fullscreen {
+    position: fixed !important;
+    top: 0; left: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 9999;
+    border-radius: 0;
+    aspect-ratio: auto;
+  }
+
+  .yt-player-wrap {
+    width: 100%;
+    height: 100%;
+    display: none;
+  }
+  .yt-player-wrap.active { display: block; }
+  .yt-player-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .presenting-badge {
+    position: absolute;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 25;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .presenting-badge.show { opacity: 1; }
+
+  .captions-toast {
+    position: absolute;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    z-index: 25;
+    display: none;
+    max-width: 80%;
+    text-align: center;
+  }
+  .captions-toast.show { display: block; }
+
+  .video-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 50px 20px 16px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.6));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .video-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .overlay-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .overlay-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  }
+  .overlay-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .overlay-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .overlay-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.1); }
+
+  .overlay-bottom {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .volume-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .volume-icon {
+    font-size: 1.1rem;
+    color: #fff;
+    cursor: pointer;
+    width: 28px;
+    text-align: center;
+  }
+  .volume-slider-container {
+    position: relative;
+    width: 100px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+  }
+  .volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.3);
+    outline: none;
+    cursor: pointer;
+  }
+  .volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(0,0,0,0.5);
+    transition: transform 0.15s;
+  }
+  .volume-slider::-webkit-slider-thumb:hover { transform: scale(1.3); }
+  .volume-slider::-moz-range-thumb {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 6px rgba(0,0,0,0.5);
+  }
+  .volume-value {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.8);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .self-cam {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 200px;
+    height: 130px;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    overflow: hidden;
+    z-index: 30;
+    display: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    cursor: grab;
+    user-select: none;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .self-cam.active { display: block; }
+  .self-cam.dragging {
+    cursor: grabbing;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+    border-color: var(--accent);
+    z-index: 100;
+  }
+  .self-cam video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+  .self-cam-label {
+    position: absolute;
+    bottom: 6px;
+    left: 8px;
+    font-size: 0.7rem;
+    color: var(--text);
+    background: rgba(0,0,0,0.6);
+    padding: 2px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .self-cam-mute {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    background: rgba(239,68,68,0.9);
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    pointer-events: none;
+  }
+  .self-cam-mute.show { display: flex; }
+  .self-cam-drag-hint {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 4px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .self-cam:hover .self-cam-drag-hint,
+  .self-cam.dragging .self-cam-drag-hint {
+    opacity: 1;
+  }
+
+  .placeholder {
+    text-align: center;
+    color: var(--text-dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .placeholder-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--surface-2);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    border: 1px solid var(--border);
+  }
+  .placeholder p { font-size: 0.9rem; }
+  .placeholder small { font-size: 0.75rem; color: var(--text-dark); }
+
+  /* ========== RIGHT CHAT PANEL ========== */
+  .chat-toggle {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 90px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-right: none;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 200;
+    transition: all 0.3s ease;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    gap: 4px;
+  }
+  .chat-toggle:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    width: 46px;
+  }
+  .chat-toggle.open {
+    right: var(--chat-width);
+  }
+  .chat-toggle-arrow {
+    font-size: 0.9rem;
+    transition: transform 0.3s;
+  }
+  .chat-toggle.open .chat-toggle-arrow {
+    transform: rotate(180deg);
+  }
+
+  .chat-panel {
+    position: fixed;
+    top: 0;
+    right: calc(-1 * var(--chat-width));
+    width: var(--chat-width);
+    height: 100vh;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 199;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: -8px 0 40px rgba(0,0,0,0.4);
+  }
+  .chat-panel.open {
+    right: 0;
+  }
+
+  .chat-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chat-header h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .chat-header-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .chat-header-close:hover { background: var(--danger); color: #fff; }
+
+  .chat-settings {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chat-settings-label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+  .toggle-switch {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    background: var(--surface-3);
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 1px solid var(--border);
+  }
+  .toggle-switch.on {
+    background: var(--success);
+  }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .toggle-switch.on::after {
+    transform: translateX(18px);
+  }
+
+  .chat-notice {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .chat-notice-icon {
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+  }
+  .chat-notice-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+  }
+  .chat-notice-text {
+    font-size: 0.75rem;
+    color: var(--text-dark);
+    line-height: 1.5;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chat-messages::-webkit-scrollbar { width: 5px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .chat-msg {
+    display: flex;
+    gap: 8px;
+    animation: msgIn 0.3s ease;
+  }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .chat-msg-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+  .chat-msg-body { flex: 1; }
+  .chat-msg-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 2px;
+  }
+  .chat-msg-text {
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .chat-msg-time {
+    font-size: 0.65rem;
+    color: var(--text-dark);
+    margin-top: 2px;
+  }
+
+  .chat-input-area {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .chat-input-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .chat-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 3px 3px 3px 14px;
+    transition: all 0.2s;
+  }
+  .chat-input-wrap:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+  }
+  .chat-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 0.85rem;
+    outline: none;
+    padding: 6px 0;
+    min-height: 18px;
+    max-height: 80px;
+    resize: none;
+    overflow-y: auto;
+  }
+  .chat-input:empty::before {
+    content: attr(data-placeholder);
+    color: var(--text-dark);
+    pointer-events: none;
+  }
+  .chat-input-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface-3);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .chat-input-btn:hover { background: var(--primary); color: #fff; }
+  .chat-input-btn.send { background: var(--accent); color: #fff; }
+  .chat-input-btn.send:hover { background: var(--primary-light); }
+
+  .picker-dropdown {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    display: none;
+    z-index: 50;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .picker-dropdown.show { display: block; }
+  .picker-tabs {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .picker-tab {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .picker-tab:hover { color: var(--text); background: var(--surface-3); }
+  .picker-tab.active { color: var(--text); background: var(--surface-3); font-weight: 600; }
+  .picker-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+  }
+  .picker-item {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s;
+    background: var(--surface);
+  }
+  .picker-item:hover { background: var(--surface-3); transform: scale(1.15); }
+  .picker-gif-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .picker-gif-item {
+    aspect-ratio: 1.5;
+    background: var(--surface);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+  }
+  .picker-gif-item:hover { border-color: var(--primary); transform: scale(1.05); }
+  .picker-sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .picker-sticker-item {
+    aspect-ratio: 1;
+    background: var(--surface);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+  }
+  .picker-sticker-item:hover { border-color: var(--accent); transform: scale(1.1); }
+
+  /* ========== MEET BAR ========== */
+  .meet-bar {
+    position: fixed;
+    bottom: 0;
+    left: var(--sidebar-width);
+    right: 0;
+    height: var(--meet-bar);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 20px;
+    z-index: 150;
+    transition: left 0.3s ease, right 0.3s ease;
+  }
+  .meet-bar.sidebar-hidden {
+    left: 0;
+  }
+  .meet-bar.chat-open {
+    right: var(--chat-width);
+  }
+
+  .meet-info {
+    position: absolute;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+  .meet-info-time {
+    font-family: 'SF Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+  .meet-info-sep {
+    color: var(--text-dark);
+  }
+  .meet-info-code {
+    font-family: 'SF Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    background: var(--surface-2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .meet-center {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .meet-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.2s;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .meet-btn:hover { transform: translateY(-2px); background: var(--surface-3); }
+  .meet-btn.on {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+    box-shadow: 0 0 16px rgba(34,197,94,0.25);
+  }
+  .meet-btn.off {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+  .meet-btn.primary {
+    width: auto;
+    padding: 0 20px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    border: none;
+    gap: 6px;
+  }
+  .meet-btn.primary:hover {
+    box-shadow: 0 0 24px var(--accent-glow);
+    transform: translateY(-2px);
+  }
+  .meet-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+  .meet-btn .btn-label {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    color: var(--text-dark);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .meet-btn:hover .btn-label { opacity: 1; }
+
+  .meet-btn-hangup {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    background: var(--danger);
+    color: #fff;
+    transition: all 0.2s;
+  }
+  .meet-btn-hangup:hover { transform: scale(1.1); box-shadow: 0 0 20px rgba(239,68,68,0.4); }
+
+  .meet-right {
+    position: absolute;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sidebar-toggle-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .sidebar-toggle-btn:hover { background: var(--surface-3); }
+
+  /* ========== 3 DOTS MENU ========== */
+  .dots-menu-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .dots-menu-btn:hover { background: var(--surface-3); }
+
+  .dots-dropdown {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: 0;
+    width: 260px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+  .dots-dropdown.show { display: flex; }
+
+  .dots-dropdown-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .dots-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--text);
+    transition: background 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .dots-item:hover { background: var(--surface-3); }
+  .dots-item-icon {
+    font-size: 1.1rem;
+    width: 24px;
+    text-align: center;
+  }
+  .dots-item-sep {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+  .dots-item-danger { color: var(--danger); }
+  .dots-item-danger:hover { background: rgba(239,68,68,0.1); }
+
+  .dots-link-box {
+    padding: 10px 16px;
+    font-family: 'SF Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    word-break: break-all;
+    line-height: 1.4;
+    margin: 0 16px 10px;
+    border-radius: 6px;
+  }
+
+  /* ========== REACTIONS ========== */
+  .reactions-popup {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    display: none;
+    z-index: 200;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: all 0.2s;
+  }
+  .reactions-popup.show {
+    display: flex;
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  .reactions-popup .reaction-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    margin: 0 3px;
+  }
+  .reactions-popup .reaction-btn:hover { background: var(--surface-3); transform: scale(1.2); }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-80px) scale(1.5); }
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 900px) {
+    .left-sidebar { width: 100vw; position: fixed; top: 0; bottom: var(--meet-bar); z-index: 60; }
+    .left-sidebar.hidden { transform: translateX(-100%); }
+    .meet-bar { left: 0; }
+    .self-cam { width: 140px; height: 90px; }
+    .video-box.fullscreen .self-cam { width: 160px; height: 110px; }
+    .chat-panel { width: 100vw; right: -100vw; }
+    .chat-toggle.open { right: 100vw; }
+    .meet-bar.chat-open { right: 0; }
+    .video-area.chat-open { margin-right: 0; }
+    .meet-info { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">📡</div>
+    <span>RoXoL</span>
+  </div>
+  <div class="header-right">
+    <div class="header-tag">P2P • No Server • Encrypted</div>
+    <div id="liveClock">--:--:-- --</div>
+  </div>
+</div>
+
+<div class="app-wrap">
+  <!-- ========== LEFT SIDEBAR ========== -->
+  <div class="left-sidebar" id="leftSidebar">
+    <div class="sidebar-tabs">
+      <button class="sidebar-tab active" onclick="switchSidebarTab('people')" id="tabPeople">
+        <span class="sidebar-tab-icon">👥</span>
+        <span>People</span>
+      </button>
+      <button class="sidebar-tab" onclick="switchSidebarTab('youtube')" id="tabYouTube">
+        <span class="sidebar-tab-icon">▶️</span>
+        <span>YouTube</span>
+      </button>
+    </div>
+
+    <div class="sidebar-content">
+      <!-- PEOPLE PANEL -->
+      <div class="sidebar-panel active" id="panelPeople">
+        <div class="people-list">
+          <div class="participant" id="selfParticipant">
+            <div class="participant-avatar">🧑</div>
+            <div class="participant-info">
+              <div class="participant-name">You</div>
+              <div class="participant-role" id="selfRole">Not connected</div>
+            </div>
+            <div class="participant-icons">
+              <span id="selfCamIcon">📹</span>
+              <span id="selfMicIcon">🎤</span>
+            </div>
+          </div>
+          <div id="remoteParticipants"></div>
+        </div>
+      </div>
+
+      <!-- YOUTUBE PANEL -->
+      <div class="sidebar-panel" id="panelYouTube">
+        <div class="yt-panel">
+          <!-- Paste URL -->
+          <div class="yt-url-box">
+            <div class="yt-url-label">Paste YouTube URL</div>
+            <div class="yt-url-input-wrap">
+              <input type="text" class="yt-url-input" id="ytUrlInput" 
+                placeholder="https://youtube.com/watch?v=..."
+                onkeydown="if(event.key==='Enter')playYouTubeUrl()">
+              <button class="yt-url-btn" onclick="playYouTubeUrl()">Play</button>
+            </div>
+          </div>
+
+          <!-- Search -->
+          <div class="yt-search-bar">
+            <input type="text" class="yt-search-input" id="ytSearchInput" 
+              placeholder="Search YouTube..." 
+              onkeydown="if(event.key==='Enter')searchYouTube()">
+            <button class="yt-search-btn" onclick="searchYouTube()" title="Search">🔍</button>
+          </div>
+
+          <div class="yt-nav">
+            <button class="yt-nav-btn" id="ytPrevBtn" onclick="ytPrevPage()" disabled>◀</button>
+            <button class="yt-nav-btn" id="ytNextBtn" onclick="ytNextPage()" disabled>▶</button>
+            <button class="yt-stop-btn" onclick="stopYouTube()">⏹ Stop</button>
+            <div class="yt-toggle-wrap">
+              <label class="yt-toggle">
+                <div class="yt-toggle-switch" id="ytAutoplaySwitch" onclick="toggleYtAutoplay()"></div>
+                <span>Autoplay</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="yt-results" id="ytResults">
+            <div class="yt-empty">
+              <div class="yt-empty-icon">▶️</div>
+              <p>Paste a YouTube URL or search</p>
+              <small>Click Play to start watching</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MAIN AREA ========== -->
+  <div class="main-area" id="mainArea">
+    <div class="video-area" id="videoArea">
+      <div class="video-box" id="hostVideoBox">
+        <div class="placeholder" id="hostPlaceholder">
+          <div class="placeholder-icon">🖥️</div>
+          <p>Your screen will appear here</p>
+          <small>Click Present now to begin</small>
+        </div>
+        <video id="hostVideo" autoplay playsinline muted></video>
+
+        <div class="yt-player-wrap" id="ytPlayerWrap">
+          <div id="ytPlayer"></div>
+        </div>
+
+        <div class="presenting-badge" id="presentingBadge">
+          <span>📤</span> You are presenting
+        </div>
+
+        <div class="captions-toast" id="captionsToast">
+          Captions are not available in this mode
+        </div>
+
+        <div class="video-overlay" id="hostOverlay">
+          <div class="overlay-top">
+            <div class="overlay-title" id="hostOverlayTitle">Screen Share</div>
+            <div class="overlay-btns">
+              <button class="overlay-btn" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+            </div>
+          </div>
+          <div class="overlay-bottom">
+            <div class="volume-wrap">
+              <span class="volume-icon" id="hostVolIcon" onclick="toggleHostMute()">🔊</span>
+              <div class="volume-slider-container">
+                <input type="range" class="volume-slider" id="hostVolSlider" min="0" max="100" value="100" oninput="setHostVolume(this.value)">
+              </div>
+              <span class="volume-value" id="hostVolValue">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="self-cam" id="hostSelfCam">
+          <div class="self-cam-drag-hint"></div>
+          <video id="hostCamVideo" autoplay playsinline muted></video>
+          <div class="self-cam-label">You</div>
+          <div class="self-cam-mute" id="hostCamMute">🔇</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== RIGHT CHAT PANEL ========== -->
+<div class="chat-toggle" id="chatToggle" onclick="toggleChat()">
+  <span class="chat-toggle-arrow">◀</span>
+  <span>Chat</span>
+</div>
+
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <h3>In-call messages</h3>
+    <button class="chat-header-close" onclick="toggleChat()">✕</button>
+  </div>
+
+  <div class="chat-settings">
+    <span class="chat-settings-label">Let participants send messages</span>
+    <div class="toggle-switch on" id="chatToggleSwitch" onclick="toggleChatSetting()"></div>
+  </div>
+
+  <div class="chat-notice">
+    <div class="chat-notice-icon">📝</div>
+    <div class="chat-notice-title">Continuous chat is turned on</div>
+    <div class="chat-notice-text">Messages will be saved for meeting participants when the call ends.</div>
+  </div>
+
+  <div class="chat-messages" id="chatMessages"></div>
+
+  <div class="chat-input-area">
+    <div class="chat-input-row">
+      <div class="picker-dropdown" id="pickerDropdown">
+        <div class="picker-tabs">
+          <div class="picker-tab active" onclick="switchPicker('emoji')">😀 Emoji</div>
+          <div class="picker-tab" onclick="switchPicker('gif')">🎬 GIF</div>
+          <div class="picker-tab" onclick="switchPicker('sticker')">⭐ Stickers</div>
+        </div>
+        <div id="pickerEmoji" class="picker-content">
+          <div class="picker-grid" id="emojiGrid"></div>
+        </div>
+        <div id="pickerGif" class="picker-content hidden">
+          <div class="picker-gif-grid" id="gifGrid"></div>
+        </div>
+        <div id="pickerSticker" class="picker-content hidden">
+          <div class="picker-sticker-grid" id="stickerGrid"></div>
+        </div>
+      </div>
+
+      <div class="chat-input-wrap">
+        <div class="chat-input" id="chatInput" contenteditable="true" data-placeholder="Send a message" onkeydown="handleChatKey(event)"></div>
+        <button class="chat-input-btn" onclick="togglePicker()" title="Emoji">😊</button>
+        <button class="chat-input-btn send" onclick="sendChatMessage()" title="Send">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MEET BAR ========== -->
+<div class="meet-bar" id="meetBar">
+  <div class="meet-info">
+    <span class="meet-info-time" id="meetTime">--:-- --</span>
+    <span class="meet-info-sep">|</span>
+    <span class="meet-info-code" id="meetCode">---</span>
+  </div>
+
+  <div class="meet-center">
+    <button class="meet-btn" id="btnMic" onclick="toggleMic()" title="Microphone">
+      🎤
+      <span class="btn-label">Mic</span>
+    </button>
+
+    <button class="meet-btn" id="btnCam" onclick="toggleCam()" title="Camera">
+      📹
+      <span class="btn-label">Cam</span>
+    </button>
+
+    <button class="meet-btn" id="btnCC" onclick="toggleCaptions()" title="Turn on captions">
+      📝
+      <span class="btn-label">CC</span>
+    </button>
+
+    <button class="meet-btn primary" id="btnShare" onclick="startSharing()">
+      <span>▶️</span> Present now
+    </button>
+    <button class="meet-btn off hidden" id="btnStop" onclick="stopSharing()">
+      ⏹️
+      <span class="btn-label">Stop</span>
+    </button>
+
+    <div style="position:relative;">
+      <button class="meet-btn" id="btnReactions" onclick="toggleReactions()" title="Reactions">
+        😊
+        <span class="btn-label">React</span>
+      </button>
+      <div class="reactions-popup" id="reactionsPopup">
+        <button class="reaction-btn" onclick="sendReaction('👍')">👍</button>
+        <button class="reaction-btn" onclick="sendReaction('❤️')">❤️</button>
+        <button class="reaction-btn" onclick="sendReaction('😂')">😂</button>
+        <button class="reaction-btn" onclick="sendReaction('🎉')">🎉</button>
+        <button class="reaction-btn" onclick="sendReaction('👏')">👏</button>
+        <button class="reaction-btn" onclick="sendReaction('🔥')">🔥</button>
+        <button class="reaction-btn" onclick="sendReaction('💡')">💡</button>
+        <button class="reaction-btn" onclick="sendReaction('❓')">❓</button>
+      </div>
+    </div>
+
+    <button class="meet-btn" id="btnHand" onclick="toggleHand()" title="Raise hand">
+      ✋
+      <span class="btn-label">Hand</span>
+    </button>
+  </div>
+
+  <div class="meet-right">
+    <button class="sidebar-toggle-btn" id="btnSidebarToggle" onclick="toggleSidebar()" title="Toggle sidebar">
+      ☰
+    </button>
+
+    <button class="meet-btn" id="btnChatToggle" onclick="toggleChat()" title="Chat">
+      💬
+      <span class="btn-label">Chat</span>
+    </button>
+
+    <div style="position:relative;">
+      <button class="dots-menu-btn" id="btnDots" onclick="toggleDotsMenu()" title="More options">
+        ⋮
+      </button>
+      <div class="dots-dropdown" id="dotsDropdown">
+        <div class="dots-dropdown-header">Options</div>
+
+        <button class="dots-item" onclick="copyLinkFromMenu()">
+          <span class="dots-item-icon">🔗</span>
+          <span>Copy joining link</span>
+        </button>
+
+        <div class="dots-link-box hidden" id="dotsLinkBox">-</div>
+
+        <button class="dots-item" onclick="toggleMicFromMenu()">
+          <span class="dots-item-icon" id="dotsMicIcon">🎤</span>
+          <span id="dotsMicText">Turn on microphone</span>
+        </button>
+
+        <button class="dots-item" onclick="toggleCamFromMenu()">
+          <span class="dots-item-icon" id="dotsCamIcon">📹</span>
+          <span id="dotsCamText">Turn on camera</span>
+        </button>
+
+        <div class="dots-item-sep"></div>
+
+        <button class="dots-item" onclick="toggleFullscreenFromMenu()">
+          <span class="dots-item-icon">⛶</span>
+          <span>Fullscreen</span>
+        </button>
+
+        <button class="dots-item" onclick="toggleSidebarFromMenu()">
+          <span class="dots-item-icon">☰</span>
+          <span>Toggle sidebar</span>
+        </button>
+
+        <button class="dots-item" onclick="toggleChatFromMenu()">
+          <span class="dots-item-icon">💬</span>
+          <span>Chat panel</span>
+        </button>
+
+        <div class="dots-item-sep"></div>
+
+        <button class="dots-item" onclick="openSettings()">
+          <span class="dots-item-icon">⚙️</span>
+          <span>Settings</span>
+        </button>
+
+        <button class="dots-item" onclick="showShortcuts()">
+          <span class="dots-item-icon">⌨️</span>
+          <span>Keyboard shortcuts</span>
+        </button>
+
+        <div class="dots-item-sep"></div>
+
+        <button class="dots-item dots-item-danger" onclick="stopSharing()">
+          <span class="dots-item-icon">📴</span>
+          <span>Leave call</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = {
+  isHost: false, hostId: null,
+  screenStream: null, camStream: null, micStream: null,
+  peerConnection: null, dataChannel: null,
+  remoteStreams: {},
+  camOn: false, micOn: false, joined: false,
+  hostMuted: false, hostVolume: 1,
+  chatEnabled: true, messages: [],
+  pickerOpen: false, currentPicker: 'emoji',
+  dotsOpen: false, reactionsOpen: false,
+  handRaised: false, captionsOn: false,
+  meetingStartTime: null,
+  sidebarOpen: true, sidebarTab: 'people',
+  chatOpen: false,
+  ytPlayer: null, ytPlaying: false,
+  ytAutoplay: false,
+  ytNextPageToken: null, ytPrevPageToken: null,
+  ytCurrentQuery: ''
+};
+
+const STUN = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+let mouseTimer = null;
+
+const EMOJIS = [
+  '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃',
+  '😉','😊','😇','🥰','😍','🤩','😘','😗','😚','😙',
+  '😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔',
+  '🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥',
+  '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔',
+  '👍','👎','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙',
+  '👏','🙌','👐','🤲','🤝','🙏','💪','🦾','🦿','🦵',
+  '🔥','⭐','✨','⚡','💥','💫','💦','💨','🎉','🎊',
+  '😭','😢','😥','😰','😨','😱','🥵','🥶','😳','🤯',
+  '🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁','☹️'
+];
+
+const GIFS = [
+  '👋 Wave','🎉 Party','🔥 Fire','💯 100','✅ Done',
+  '❌ No','👀 Look','🤔 Think','👏 Clap','🙌 Praise',
+  '💪 Strong','🎯 Goal','⚡ Zap','🚀 Launch','🌟 Star',
+  '🎵 Music','🏆 Win','🎮 Game','📸 Photo','🍕 Pizza'
+];
+
+const STICKERS = [
+  '🦄','🐉','🦋','🐙','🦖','🐢','🦉','🦊','🐼','🐨',
+  '🌈','🌺','🌻','🍄','🌵','🎄','🎃','🎁','🎈','🎀',
+  '🍎','🍊','🍋','🍌','🍉','🍇','🍓','🍒','🍑','🍍',
+  '⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸'
+];
+
+function genId() {
+  return Math.random().toString(36).substring(2,5) + '-' + 
+         Math.random().toString(36).substring(2,5);
+}
+
+function updateSelfIcons() {
+  const cam = document.getElementById('selfCamIcon');
+  const mic = document.getElementById('selfMicIcon');
+  cam.className = state.camOn ? 'on' : '';
+  mic.className = state.micOn ? 'on' : '';
+  cam.style.opacity = state.camOn ? '1' : '0.3';
+  mic.style.opacity = state.micOn ? '1' : '0.3';
+  document.getElementById('dotsMicText').textContent = state.micOn ? 'Turn off microphone' : 'Turn on microphone';
+  document.getElementById('dotsCamText').textContent = state.camOn ? 'Turn off camera' : 'Turn on camera';
+}
+
+// ========== SIDEBAR TABS ==========
+function switchSidebarTab(tab) {
+  state.sidebarTab = tab;
+  document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+  document.getElementById('panel' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+}
+
+function toggleSidebar() {
+  state.sidebarOpen = !state.sidebarOpen;
+  document.getElementById('leftSidebar').classList.toggle('hidden', !state.sidebarOpen);
+  document.getElementById('meetBar').classList.toggle('sidebar-hidden', !state.sidebarOpen);
+}
+
+// ========== CHAT PANEL ==========
+function toggleChat() {
+  state.chatOpen = !state.chatOpen;
+  document.getElementById('chatPanel').classList.toggle('open', state.chatOpen);
+  document.getElementById('chatToggle').classList.toggle('open', state.chatOpen);
+  document.getElementById('videoArea').classList.toggle('chat-open', state.chatOpen);
+  document.getElementById('meetBar').classList.toggle('chat-open', state.chatOpen);
+}
+
+function toggleChatSetting() {
+  state.chatEnabled = !state.chatEnabled;
+  document.getElementById('chatToggleSwitch').classList.toggle('on', state.chatEnabled);
+  document.querySelector('.chat-notice-title').textContent = state.chatEnabled ? 'Continuous chat is turned on' : 'Continuous chat is turned off';
+}
+
+function togglePicker() {
+  state.pickerOpen = !state.pickerOpen;
+  document.getElementById('pickerDropdown').classList.toggle('show', state.pickerOpen);
+  if (state.pickerOpen) renderPicker();
+}
+
+function switchPicker(type) {
+  state.currentPicker = type;
+  document.querySelectorAll('.picker-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('pickerEmoji').classList.toggle('hidden', type !== 'emoji');
+  document.getElementById('pickerGif').classList.toggle('hidden', type !== 'gif');
+  document.getElementById('pickerSticker').classList.toggle('hidden', type !== 'sticker');
+  renderPicker();
+}
+
+function renderPicker() {
+  if (state.currentPicker === 'emoji') {
+    const grid = document.getElementById('emojiGrid');
+    if (!grid.innerHTML) grid.innerHTML = EMOJIS.map(e => `<div class="picker-item" onclick="insertEmoji('${e}')">${e}</div>`).join('');
+  } else if (state.currentPicker === 'gif') {
+    const grid = document.getElementById('gifGrid');
+    if (!grid.innerHTML) grid.innerHTML = GIFS.map(g => `<div class="picker-gif-item" onclick="insertEmoji('${g.split(' ')[0]}')">${g}</div>`).join('');
+  } else if (state.currentPicker === 'sticker') {
+    const grid = document.getElementById('stickerGrid');
+    if (!grid.innerHTML) grid.innerHTML = STICKERS.map(s => `<div class="picker-sticker-item" onclick="insertEmoji('${s}')">${s}</div>`).join('');
+  }
+}
+
+function insertEmoji(emoji) {
+  const input = document.getElementById('chatInput');
+  input.innerHTML += emoji;
+  input.focus();
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendChatMessage();
+  }
+}
+
+function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.innerText.trim();
+  if (!text || !state.chatEnabled) return;
+  const msg = {
+    id: genId(),
+    name: state.isHost ? 'Host' : 'You',
+    text: text,
+    time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+    self: true,
+    pinned: false
+  };
+  state.messages.push(msg);
+  renderMessage(msg);
+  input.innerHTML = '';
+  const container = document.getElementById('chatMessages');
+  container.scrollTop = container.scrollHeight;
+  if (state.dataChannel && state.dataChannel.readyState === 'open') {
+    state.dataChannel.send(JSON.stringify({type: 'chat', msg: msg}));
+  }
+}
+
+function renderMessage(msg) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg';
+  div.id = 'msg-' + msg.id;
+  div.innerHTML = `
+    <div class="chat-msg-avatar">${msg.self ? '🧑' : '👤'}</div>
+    <div class="chat-msg-body">
+      <div class="chat-msg-name">${escapeHtml(msg.name)}</div>
+      <div class="chat-msg-text">${msg.text}</div>
+      <div class="chat-msg-time">${msg.time}</div>
+    </div>
+  `;
+  container.appendChild(div);
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ========== VIDEO OVERLAY ==========
+function setupOverlay() {
+  const box = document.getElementById('hostVideoBox');
+  const overlay = document.getElementById('hostOverlay');
+  function showOverlay() {
+    overlay.classList.add('show');
+    clearTimeout(mouseTimer);
+    mouseTimer = setTimeout(() => { overlay.classList.remove('show'); }, 2500);
+  }
+  box.addEventListener('mousemove', showOverlay);
+  box.addEventListener('mouseenter', showOverlay);
+  box.addEventListener('click', showOverlay);
+  box.addEventListener('mouseleave', () => {
+    clearTimeout(mouseTimer);
+    mouseTimer = setTimeout(() => overlay.classList.remove('show'), 800);
+  });
+}
+setupOverlay();
+
+function toggleFullscreen() {
+  const box = document.getElementById('hostVideoBox');
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+    box.classList.remove('fullscreen');
+  } else {
+    box.requestFullscreen().then(() => { box.classList.add('fullscreen'); }).catch(() => { box.classList.toggle('fullscreen'); });
+  }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) {
+    document.getElementById('hostVideoBox').classList.remove('fullscreen');
+  }
+});
+
+function setHostVolume(val) {
+  const video = document.getElementById('hostVideo');
+  const num = parseInt(val);
+  state.hostVolume = num / 100;
+  video.volume = state.hostVolume;
+  document.getElementById('hostVolValue').textContent = num + '%';
+  updateVolIcon(num);
+}
+
+function updateVolIcon(val) {
+  const icon = document.getElementById('hostVolIcon');
+  if (val == 0) icon.textContent = '🔇';
+  else if (val < 30) icon.textContent = '🔈';
+  else if (val < 70) icon.textContent = '🔉';
+  else icon.textContent = '🔊';
+}
+
+function toggleHostMute() {
+  const video = document.getElementById('hostVideo');
+  state.hostMuted = !state.hostMuted;
+  video.muted = state.hostMuted;
+  const slider = document.getElementById('hostVolSlider');
+  if (state.hostMuted) {
+    slider.value = 0;
+    document.getElementById('hostVolValue').textContent = '0%';
+    document.getElementById('hostVolIcon').textContent = '🔇';
+  } else {
+    slider.value = 100;
+    video.volume = 1;
+    state.hostVolume = 1;
+    document.getElementById('hostVolValue').textContent = '100%';
+    document.getElementById('hostVolIcon').textContent = '🔊';
+  }
+}
+
+// ========== DRAGGABLE SELF CAM ==========
+(function setupDraggableCam() {
+  const cam = document.getElementById('hostSelfCam');
+  let isDragging = false;
+  let startX, startY, startLeft, startTop;
+
+  cam.addEventListener('mousedown', (e) => {
+    if (!cam.classList.contains('active')) return;
+    isDragging = true;
+    cam.classList.add('dragging');
+    startX = e.clientX;
+    startY = e.clientY;
+    const rect = cam.getBoundingClientRect();
+    const parent = cam.offsetParent.getBoundingClientRect();
+    startLeft = rect.left - parent.left;
+    startTop = rect.top - parent.top;
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const parent = cam.offsetParent.getBoundingClientRect();
+    const camRect = cam.getBoundingClientRect();
+    let newLeft = startLeft + dx;
+    let newTop = startTop + dy;
+    const maxLeft = parent.width - camRect.width;
+    const maxTop = parent.height - camRect.height;
+    newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+    newTop = Math.max(0, Math.min(newTop, maxTop));
+    cam.style.left = newLeft + 'px';
+    cam.style.top = newTop + 'px';
+    cam.style.right = 'auto';
+    cam.style.bottom = 'auto';
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (isDragging) {
+      isDragging = false;
+      cam.classList.remove('dragging');
+    }
+  });
+
+  cam.addEventListener('touchstart', (e) => {
+    if (!cam.classList.contains('active')) return;
+    isDragging = true;
+    cam.classList.add('dragging');
+    const touch = e.touches[0];
+    startX = touch.clientX;
+    startY = touch.clientY;
+    const rect = cam.getBoundingClientRect();
+    const parent = cam.offsetParent.getBoundingClientRect();
+    startLeft = rect.left - parent.left;
+    startTop = rect.top - parent.top;
+  }, { passive: false });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+    const parent = cam.offsetParent.getBoundingClientRect();
+    const camRect = cam.getBoundingClientRect();
+    let newLeft = startLeft + dx;
+    let newTop = startTop + dy;
+    const maxLeft = parent.width - camRect.width;
+    const maxTop = parent.height - camRect.height;
+    newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+    newTop = Math.max(0, Math.min(newTop, maxTop));
+    cam.style.left = newLeft + 'px';
+    cam.style.top = newTop + 'px';
+    cam.style.right = 'auto';
+    cam.style.bottom = 'auto';
+  }, { passive: false });
+
+  document.addEventListener('touchend', () => {
+    if (isDragging) {
+      isDragging = false;
+      cam.classList.remove('dragging');
+    }
+  });
+})();
+
+// ========== MEET BAR CONTROLS ==========
+function toggleMic() {
+  const btn = document.getElementById('btnMic');
+  const muteBadge = document.getElementById('hostCamMute');
+  if (state.micOn) {
+    if (state.micStream) state.micStream.getAudioTracks().forEach(t => t.stop());
+    state.micOn = false;
+    btn.classList.remove('on');
+    btn.classList.add('off');
+    muteBadge.classList.add('show');
+  } else {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      state.micStream = stream;
+      state.micOn = true;
+      btn.classList.add('on');
+      btn.classList.remove('off');
+      muteBadge.classList.remove('show');
+      if (state.peerConnection) {
+        state.micStream.getTracks().forEach(t => { state.peerConnection.addTrack(t, state.micStream); });
+      }
+    }).catch(err => { console.error('Mic denied:', err); });
+  }
+  updateSelfIcons();
+}
+
+function toggleCam() {
+  const btn = document.getElementById('btnCam');
+  const camBox = document.getElementById('hostSelfCam');
+  const camVideo = document.getElementById('hostCamVideo');
+  if (state.camOn) {
+    if (state.camStream) state.camStream.getVideoTracks().forEach(t => t.stop());
+    state.camOn = false;
+    btn.classList.remove('on');
+    btn.classList.add('off');
+    camBox.classList.remove('active');
+    if (state.peerConnection && state.camStream) {
+      state.peerConnection.getSenders().forEach(s => {
+        if (s.track && s.track.kind === 'video' && s.track !== state.screenStream?.getVideoTracks()[0]) {
+          state.peerConnection.removeTrack(s);
+        }
+      });
+    }
+  } else {
+    navigator.mediaDevices.getUserMedia({ video: true, audio: false }).then(stream => {
+      state.camStream = stream;
+      camVideo.srcObject = state.camStream;
+      camBox.classList.add('active');
+      state.camOn = true;
+      btn.classList.add('on');
+      btn.classList.remove('off');
+      if (state.peerConnection && state.screenStream) {
+        state.camStream.getTracks().forEach(t => { state.peerConnection.addTrack(t, state.camStream); });
+      }
+    }).catch(err => { console.error('Camera denied:', err); });
+  }
+  updateSelfIcons();
+}
+
+function toggleCaptions() {
+  const btn = document.getElementById('btnCC');
+  const toast = document.getElementById('captionsToast');
+  state.captionsOn = !state.captionsOn;
+  btn.classList.toggle('on', state.captionsOn);
+  if (state.captionsOn) {
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+}
+
+function toggleHand() {
+  const btn = document.getElementById('btnHand');
+  state.handRaised = !state.handRaised;
+  btn.classList.toggle('on', state.handRaised);
+  if (state.handRaised && state.dataChannel?.readyState === 'open') {
+    state.dataChannel.send(JSON.stringify({type: 'reaction', emoji: '✋'}));
+  }
+}
+
+function toggleReactions() {
+  state.reactionsOpen = !state.reactionsOpen;
+  document.getElementById('reactionsPopup').classList.toggle('show', state.reactionsOpen);
+}
+
+function sendReaction(emoji) {
+  state.reactionsOpen = false;
+  document.getElementById('reactionsPopup').classList.remove('show');
+  if (state.dataChannel?.readyState === 'open') {
+    state.dataChannel.send(JSON.stringify({type: 'reaction', emoji: emoji}));
+  }
+  showFloatingReaction(emoji);
+}
+
+function showFloatingReaction(emoji) {
+  const box = document.getElementById('hostVideoBox');
+  const el = document.createElement('div');
+  el.textContent = emoji;
+  el.style.cssText = 'position:absolute;bottom:100px;left:50%;transform:translateX(-50%);font-size:2.5rem;z-index:50;pointer-events:none;animation:floatUp 1.5s ease forwards;';
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+// ========== 3 DOTS MENU ==========
+function toggleDotsMenu() {
+  state.dotsOpen = !state.dotsOpen;
+  document.getElementById('dotsDropdown').classList.toggle('show', state.dotsOpen);
+}
+
+function copyLinkFromMenu() {
+  const linkBox = document.getElementById('dotsLinkBox');
+  if (state.hostId) {
+    linkBox.classList.remove('hidden');
+    const link = linkBox.textContent;
+    navigator.clipboard.writeText(link).then(() => {
+      const btn = event.target.closest('.dots-item');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span class="dots-item-icon">✅</span><span>Copied!</span>';
+      setTimeout(() => btn.innerHTML = orig, 2000);
+    });
+  } else {
+    linkBox.classList.remove('hidden');
+    linkBox.textContent = 'Start presenting first to get a link';
+  }
+}
+
+function toggleMicFromMenu() { toggleMic(); toggleDotsMenu(); }
+function toggleCamFromMenu() { toggleCam(); toggleDotsMenu(); }
+function toggleFullscreenFromMenu() { toggleFullscreen(); toggleDotsMenu(); }
+function toggleSidebarFromMenu() { toggleSidebar(); toggleDotsMenu(); }
+function toggleChatFromMenu() { toggleChat(); toggleDotsMenu(); }
+
+function openSettings() {
+  alert('Settings: Audio input, Video input, and Display preferences would go here.');
+  toggleDotsMenu();
+}
+
+function showShortcuts() {
+  alert('Keyboard Shortcuts:\n\nCtrl+D - Toggle mic\nCtrl+E - Toggle cam\nCtrl+F - Fullscreen\nCtrl+Shift+S - Toggle sidebar\nCtrl+Shift+C - Toggle chat\nSpace - Raise hand');
+  toggleDotsMenu();
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#btnDots') && !e.target.closest('#dotsDropdown')) {
+    state.dotsOpen = false;
+    document.getElementById('dotsDropdown').classList.remove('show');
+  }
+  if (!e.target.closest('#btnReactions') && !e.target.closest('#reactionsPopup')) {
+    state.reactionsOpen = false;
+    document.getElementById('reactionsPopup').classList.remove('show');
+  }
+});
+
+// ========== YOUTUBE ==========
+function extractVideoId(url) {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/)([a-zA-Z0-9_-]{11})/,
+    /^([a-zA-Z0-9_-]{11})$/
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+function playYouTubeUrl() {
+  const input = document.getElementById('ytUrlInput');
+  const url = input.value.trim();
+  if (!url) return;
+
+  const videoId = extractVideoId(url);
+  if (!videoId) {
+    alert('Invalid YouTube URL. Try: https://youtube.com/watch?v=VIDEOID');
+    return;
+  }
+
+  playYouTube(videoId);
+  input.value = '';
+}
+
+function playYouTube(videoId, el) {
+  if (state.screenStream) {
+    stopSharing();
+  }
+
+  document.getElementById('hostPlaceholder').classList.add('hidden');
+  document.getElementById('hostVideo').classList.remove('active');
+  document.getElementById('ytPlayerWrap').classList.add('active');
+
+  document.querySelectorAll('.yt-result-item').forEach(item => item.classList.remove('playing'));
+  if (el) el.classList.add('playing');
+
+  state.ytPlaying = true;
+
+  if (state.ytPlayer && state.ytPlayer.loadVideoById) {
+    state.ytPlayer.loadVideoById(videoId);
+  } else {
+    document.getElementById('ytPlayer').innerHTML = 
+      `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0&modestbranding=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  }
+
+  document.getElementById('presentingBadge').innerHTML = '<span>▶️</span> Playing YouTube';
+  document.getElementById('presentingBadge').classList.add('show');
+}
+
+function stopYouTube() {
+  if (state.ytPlayer && state.ytPlayer.stopVideo) {
+    state.ytPlayer.stopVideo();
+  }
+  document.getElementById('ytPlayerWrap').classList.remove('active');
+  document.getElementById('hostPlaceholder').classList.remove('hidden');
+  document.getElementById('presentingBadge').classList.remove('show');
+  document.querySelectorAll('.yt-result-item').forEach(item => item.classList.remove('playing'));
+  state.ytPlaying = false;
+}
+
+function searchYouTube() {
+  const query = document.getElementById('ytSearchInput').value.trim();
+  if (!query) return;
+  state.ytCurrentQuery = query;
+
+  const resultsDiv = document.getElementById('ytResults');
+  resultsDiv.innerHTML = '<div class="yt-loading"><div class="yt-loading-spinner"></div>Searching...</div>';
+
+  setTimeout(() => {
+    showMockResults(query);
+  }, 800);
+}
+
+function showMockResults(query) {
+  const resultsDiv = document.getElementById('ytResults');
+  const mockResults = [
+    { id: 'dQw4w9WgXcQ', title: query + ' - Official Video', channel: 'Official', duration: '3:45', thumb: 'https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg' },
+    { id: 'L_jWHffIx5E', title: query + ' - Live 2024', channel: 'Live', duration: '5:20', thumb: 'https://img.youtube.com/vi/L_jWHffIx5E/mqdefault.jpg' },
+    { id: '9bZkp7q19f0', title: query + ' - Remix', channel: 'Remix', duration: '4:15', thumb: 'https://img.youtube.com/vi/9bZkp7q19f0/mqdefault.jpg' },
+    { id: 'fJ9rUzIMcZQ', title: 'Best of ' + query, channel: 'Compilations', duration: '12:30', thumb: 'https://img.youtube.com/vi/fJ9rUzIMcZQ/mqdefault.jpg' },
+    { id: 'hT_nvWreIhg', title: query + ' - Acoustic', channel: 'Acoustic', duration: '3:55', thumb: 'https://img.youtube.com/vi/hT_nvWreIhg/mqdefault.jpg' },
+    { id: 'kJQP7kiw5Fk', title: query + ' - Lyrics', channel: 'Lyrics', duration: '4:02', thumb: 'https://img.youtube.com/vi/kJQP7kiw5Fk/mqdefault.jpg' }
+  ];
+
+  let html = '';
+  mockResults.forEach((item) => {
+    html += `
+      <div class="yt-result-item" onclick="playYouTube('${item.id}', this)" data-id="${item.id}">
+        <div class="yt-thumb-wrap">
+          <img class="yt-result-thumb" src="${item.thumb}" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/100x56/1a1a24/64748b?text=No+Thumb'">
+          <span class="yt-result-duration">${item.duration}</span>
+          <div class="yt-play-overlay">▶</div>
+        </div>
+        <div class="yt-result-info">
+          <div class="yt-result-title">${escapeHtml(item.title)}</div>
+          <div class="yt-result-channel">${escapeHtml(item.channel)}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  resultsDiv.innerHTML = html;
+}
+
+function toggleYtAutoplay() {
+  state.ytAutoplay = !state.ytAutoplay;
+  document.getElementById('ytAutoplaySwitch').classList.toggle('on', state.ytAutoplay);
+}
+
+function ytPrevPage() {}
+function ytNextPage() {}
+
+// ========== SCREEN SHARE ==========
+async function startSharing() {
+  try {
+    if (state.ytPlaying) {
+      stopYouTube();
+    }
+
+    state.screenStream = await navigator.mediaDevices.getDisplayMedia({
+      video: { cursor: "always", displaySurface: "monitor" },
+      audio: true
+    });
+
+    const video = document.getElementById('hostVideo');
+    video.srcObject = state.screenStream;
+    video.classList.add('active');
+    video.volume = state.hostVolume;
+    document.getElementById('hostPlaceholder').classList.add('hidden');
+    document.getElementById('presentingBadge').innerHTML = '<span>📤</span> You are presenting';
+    document.getElementById('presentingBadge').classList.add('show');
+
+    state.hostId = genId();
+    state.isHost = true;
+    state.meetingStartTime = Date.now();
+    state.peerConnection = new RTCPeerConnection(STUN);
+
+    state.screenStream.getTracks().forEach(t => {
+      state.peerConnection.addTrack(t, state.screenStream);
+    });
+
+    state.dataChannel = state.peerConnection.createDataChannel('control');
+    state.dataChannel.onopen = () => {
+      document.getElementById('selfRole').textContent = 'Host (Screen)';
+    };
+    state.dataChannel.onmessage = (e) => { handleSignal(e.data); };
+
+    state.peerConnection.ontrack = (e) => {
+      addRemoteParticipant('Viewer', e.streams[0]);
+    };
+
+    state.peerConnection.onicecandidate = (e) => {
+      if (e.candidate) console.log('ICE:', e.candidate);
+    };
+
+    const offer = await state.peerConnection.createOffer();
+    await state.peerConnection.setLocalDescription(offer);
+
+    const base = window.location.href.split('?')[0];
+    const offerB64 = btoa(JSON.stringify(offer));
+    const link = base + '?host=' + state.hostId + '&offer=' + offerB64;
+    document.getElementById('dotsLinkBox').textContent = link;
+    document.getElementById('meetCode').textContent = state.hostId;
+
+    document.getElementById('btnShare').classList.add('hidden');
+    document.getElementById('btnStop').classList.remove('hidden');
+    document.getElementById('selfRole').textContent = 'Host (Screen)';
+    updateSelfIcons();
+    toggleCam();
+
+    state.screenStream.getVideoTracks()[0].onended = () => { stopSharing(); };
+
+  } catch(err) {
+    console.error(err);
+  }
+}
+
+function stopSharing() {
+  if (state.screenStream) { state.screenStream.getTracks().forEach(t => t.stop()); state.screenStream = null; }
+  if (state.camStream) { state.camStream.getTracks().forEach(t => t.stop()); state.camStream = null; }
+  if (state.micStream) { state.micStream.getAudioTracks().forEach(t => t.stop()); state.micStream = null; }
+  if (state.peerConnection) { state.peerConnection.close(); state.peerConnection = null; }
+
+  state.camOn = false; state.micOn = false; state.isHost = false; state.handRaised = false;
+
+  document.getElementById('hostVideo').classList.remove('active');
+  document.getElementById('hostPlaceholder').classList.remove('hidden');
+  document.getElementById('hostSelfCam').classList.remove('active');
+  document.getElementById('presentingBadge').classList.remove('show');
+  document.getElementById('btnShare').classList.remove('hidden');
+  document.getElementById('btnStop').classList.add('hidden');
+  document.getElementById('btnMic').classList.remove('on','off');
+  document.getElementById('btnCam').classList.remove('on','off');
+  document.getElementById('btnHand').classList.remove('on');
+  document.getElementById('hostCamMute').classList.add('show');
+
+  const cam = document.getElementById('hostSelfCam');
+  cam.style.left = '';
+  cam.style.top = '';
+  cam.style.right = '20px';
+  cam.style.bottom = '20px';
+
+  document.getElementById('remoteParticipants').innerHTML = '';
+  document.getElementById('meetCode').textContent = '---';
+  document.getElementById('selfRole').textContent = 'Not connected';
+  updateSelfIcons();
+}
+
+function addRemoteParticipant(name, stream) {
+  const container = document.getElementById('remoteParticipants');
+  const id = 'remote-' + Math.random().toString(36).substr(2,5);
+  const div = document.createElement('div');
+  div.className = 'participant';
+  div.id = id;
+  div.innerHTML = `
+    <div class="participant-avatar">👤</div>
+    <div class="participant-info">
+      <div class="participant-name">${name}</div>
+      <div class="participant-role">Remote</div>
+    </div>
+    <div class="participant-icons">
+      <span class="on">📹</span>
+      <span class="on">🎤</span>
+    </div>
+  `;
+  container.appendChild(div);
+  state.remoteStreams[name] = stream;
+}
+
+function handleSignal(data) {
+  try {
+    const msg = JSON.parse(data);
+    if (msg.type === 'viewer-joined') {
+      console.log('A viewer joined');
+    }
+    if (msg.type === 'chat') {
+      msg.msg.self = false;
+      msg.msg.name = 'Remote';
+      state.messages.push(msg.msg);
+      renderMessage(msg.msg);
+      const container = document.getElementById('chatMessages');
+      container.scrollTop = container.scrollHeight;
+    }
+    if (msg.type === 'reaction') {
+      showFloatingReaction(msg.emoji);
+    }
+  } catch(e) {}
+}
+
+// ========== KEYBOARD SHORTCUTS ==========
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key === 'd') { e.preventDefault(); toggleMic(); }
+  if (e.ctrlKey && e.key === 'e') { e.preventDefault(); toggleCam(); }
+  if (e.ctrlKey && e.key === 'f') { e.preventDefault(); toggleFullscreen(); }
+  if (e.ctrlKey && e.shiftKey && e.key === 'S') { e.preventDefault(); toggleSidebar(); }
+  if (e.ctrlKey && e.shiftKey && e.key === 'C') { e.preventDefault(); toggleChat(); }
+  if (e.key === ' ' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'DIV') {
+    e.preventDefault(); toggleHand();
+  }
+});
+
+// ========== LIVE CLOCK ==========
+function updateClock() {
+  const now = new Date();
+  const phTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }));
+  let hours = phTime.getHours();
+  const minutes = String(phTime.getMinutes()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12;
+  hours = hours ? hours : 12;
+  const clock = document.getElementById('liveClock');
+  if (clock) clock.textContent = hours + ':' + minutes + ' ' + ampm;
+
+  const meetTime = document.getElementById('meetTime');
+  if (meetTime && state.meetingStartTime) {
+    const elapsed = Math.floor((Date.now() - state.meetingStartTime) / 1000);
+    const m = Math.floor(elapsed / 60);
+    const s = String(elapsed % 60).padStart(2, '0');
+    meetTime.textContent = m + ':' + s;
+  } else if (meetTime) {
+    meetTime.textContent = hours + ':' + minutes + ' ' + ampm;
+  }
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+window.addEventListener('load', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('host')) {
+    if (params.get('offer')) {
+      setTimeout(joinStream, 600);
+    }
+  }
+});
+</script>
+</body>
+</html>
